@@ -17,8 +17,10 @@ const CONFIG = {
   names: "Athina + Lance",
 
   // VIDEO: name it video.mp4 and put it next to this page.
+  // If you replace the video, raise the number after ?v= so phones load the new one.
   video: {
-    file: "video.mp4",
+    file: "video.mp4?v=2",
+    previewAt: 4,             // the second shown as the still picture before playing
     title: "Merry Christmas",
     // Captions appear under the video, so they never cover signing hands.
     // Each line: [start second, end second, "text"],
@@ -129,6 +131,7 @@ const CONFIG = {
   .started .start { display: none; }
   #subtitles { margin: 0; min-height: 3.1em; max-width: 40rem; display: grid; place-items: center; text-align: center; font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
   #subtitles span { background: var(--deep); padding: .35em .8em; border-radius: 6px; }
+  .frame:not(.started) + #subtitles { visibility: hidden; }
   #subtitles:empty { min-height: 0; }
 
   /* The calendar during the flashback */
@@ -504,7 +507,7 @@ const CONFIG = {
   function showWinter() {
     summer = 0; glide = null; coast = 0; speed = 0;
     setPlaying(false); setPhase("winter");
-    $("video").currentTime = 0;
+    $("video").currentTime = CONFIG.video.previewAt;
     $("frame").classList.remove("started");
     $("video").controls = false;
   }
@@ -1208,7 +1211,7 @@ const CONFIG = {
     const video = $("video"), frame = $("frame"), track = video.addTextTrack("captions", "English", "en");
     $("videoTitle").textContent = CONFIG.video.title;
     video.addEventListener("error", () => frame.classList.add("missing"));
-    if (CONFIG.video.file) video.src = CONFIG.video.file + "#t=0.1";   // shows the first picture
+    if (CONFIG.video.file) video.src = CONFIG.video.file + "#t=" + CONFIG.video.previewAt;
     else frame.classList.add("missing");
 
     track.mode = "hidden";   // we draw the captions ourselves, under the video
