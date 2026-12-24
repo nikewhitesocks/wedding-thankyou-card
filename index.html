@@ -177,6 +177,16 @@ const CONFIG = {
   @media (max-width: 380px) { .controls { gap: .35rem; } .primary { padding: 0 1rem; } }
   @media (max-height: 460px) { .caption { display: none; } .bar { padding-bottom: .5rem; } }
   @media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } #loading { transition: none; } }
+ 
+   .more {
+    position: fixed; right: 1rem; bottom: 1.1rem;
+    padding: .7rem 1.2rem; border-radius: 999px;
+    background: var(--foam); color: var(--deep);
+    font-weight: 600; text-decoration: none;
+  }
+  .more:hover { background: var(--sun); }
+  body:not(.summer) .more, body:has(dialog[open]) .more { display: none; }
+  @media (max-width: 800px) { .more { bottom: 7.5rem; } }
 </style>
 </head>
 <body>
@@ -193,7 +203,9 @@ const CONFIG = {
     <button class="primary" id="openNote" type="button">Read our note</button>
   </div>
 </div>
-
+   
+<a class="more" href="PASTE_YOUR_DRIVE_LINK_HERE" target="_blank" rel="noopener">View more pictures</a>
+   
 <main id="winter">
   <h1 id="videoTitle"></h1>
   <div class="frame" id="frame">
