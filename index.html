@@ -160,8 +160,15 @@ const CONFIG = {
   .paper button { margin: 0 .4rem .5rem 0; background: var(--deep); color: var(--foam); padding: .7rem 1.4rem; }
   .meadow { display: block; width: 100%; height: 96px; }
 
-  #viewer img { display: block; max-width: 94vw; max-height: 84vh; max-height: 84dvh; border: 6px solid var(--foam); background: var(--foam); }
-  #viewer .close { display: block; margin: .8rem auto 0; background: var(--sun); color: var(--deep); padding: .7rem 1.4rem; }
+  /* The photo viewer: nothing behind it competes with the photo or the button */
+  body:has(dialog[open]) .bar { opacity: 0; visibility: hidden; }
+  dialog:focus { outline: none; }
+  #viewer { padding: 8px; text-align: center; }
+  #viewer::backdrop { background: rgba(24,38,28,.92); }
+  #viewer img { display: block; margin: 0 auto; max-width: calc(100vw - 32px); max-height: calc(100vh - 11rem); max-height: calc(100dvh - 11rem); border: 6px solid var(--foam); background: var(--foam); }
+  #viewer p { margin: .7rem 0 0; color: var(--foam); font-weight: 500; }
+  #viewer p:empty { display: none; }
+  #viewer .close { display: block; margin: .8rem auto 6px; background: var(--sun); color: var(--deep); min-height: 48px; padding: 0 1.8rem; }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 380px) { .controls { gap: .35rem; } .primary { padding: 0 1rem; } }
@@ -199,7 +206,7 @@ const CONFIG = {
 
 <div id="loading" class="done" role="status">Loading our photos</div>
 
-<dialog id="note" aria-labelledby="noteTitle">
+<dialog id="note" tabindex="-1" autofocus aria-labelledby="noteTitle">
   <div class="paper">
     <h1 id="noteTitle">Thank you</h1>
     <div id="noteBody"></div>
@@ -222,7 +229,7 @@ const CONFIG = {
   </svg>
 </dialog>
 
-<dialog id="viewer" aria-label="Photo"><img id="viewerImg" alt=""><button class="close" type="button" data-close>Close</button></dialog>
+<dialog id="viewer" aria-label="Photo" tabindex="-1" autofocus><img id="viewerImg" alt=""><p id="viewerCaption"></p><button class="close" type="button" data-close>Close</button></dialog>
 
 <script>
 (function () {
@@ -1142,23 +1149,27 @@ const CONFIG = {
     pos += d; drag.v = mix(drag.v, d / dt, 0.4);
     drag.x = e.clientX; drag.t = e.timeStamp;
   });
+  let dragged = false;
   function release(e) {
     if (!drag || !e.isPrimary) return;
-    const d = drag; drag = null;
+    const d = drag; drag = null; dragged = d.moved;
     if (d.moved) {
       const v = e.timeStamp - d.t > 90 ? 0 : clamp(d.v, -14, 14);
       if (Math.abs(v) > 0.7 && !calm.matches) coast = v; else goTo(indexAt(pos), 600, easeOut);
-    } else if (e.type === "pointerup") tap(e.clientX);
+    }
   }
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", release);
+
+  // Wait for the finished click: opening a photo earlier would let the same tap close it
+  canvas.addEventListener("click", e => { if (phase === "garden" && !dragged) tap(e.clientX); });
 
   function tap(x) {
     const p = at(indexAt(pos)), off = x - W / 2;
     if (Math.abs(off) > p.w * zoom / 2) step(Math.sign(off));
     else if (glide) return;
     else if (p.isNote) $("note").showModal();
-    else if (p.src) { $("viewerImg").src = p.src; $("viewerImg").alt = p.label; $("viewer").showModal(); }
+    else if (p.src) { $("viewerImg").src = p.src; $("viewerImg").alt = p.label; $("viewerCaption").textContent = p.caption; $("viewer").showModal(); }
     else step(1);
   }
 
