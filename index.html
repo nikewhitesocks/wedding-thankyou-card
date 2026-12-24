@@ -333,13 +333,13 @@ const CONFIG = {
   }
   function fadePhoto(g, w, h) {
     g.save();
-    g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(255,226,176,.55)"; g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = "lighten"; g.fillStyle = "rgb(58,42,44)"; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "multiply"; g.fillStyle = "rgba(255,228,184,.36)"; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighten"; g.fillStyle = "rgb(46,34,36)"; g.fillRect(0, 0, w, h);
     g.globalCompositeOperation = "source-over";
     const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.4, w / 2, h / 2, Math.hypot(w, h) * 0.55);
-    v.addColorStop(0, "rgba(70,36,24,0)"); v.addColorStop(1, "rgba(70,36,24,.3)");
+    v.addColorStop(0, "rgba(70,36,24,0)"); v.addColorStop(1, "rgba(70,36,24,.18)");
     g.fillStyle = v; g.fillRect(0, 0, w, h); g.restore();
-    wear(g, w, h, 0.35, 1.6);
+    wear(g, w, h, 0.24, 1.6);
   }
 
   // Smaller copies keep far-away photos smooth instead of flickering
@@ -378,7 +378,7 @@ const CONFIG = {
     g.fillStyle = n % 4 === 3 ? DEEP : FOAM; g.textAlign = "center";
     g.font = '600 40px "Instrument Sans Variable", sans-serif';
     wear(g, c.width, H, 0.9, 1.6);
-    g.fillText("photos/" + n + ".jpg", c.width / 2, H * 0.87);
+    g.fillText(n + ".jpg", c.width / 2, H * 0.87);
     return { levels: withLevels(c), w, caption: "", label: "Empty space for photo " + n };
   }
 
