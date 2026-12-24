@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thank you from Athina + Lance</title>
-<meta name="description" content="A wedding thank you card. Surf through our photos.">
+<meta name="description" content="A Christmas thank you, and a trip back to our summer wedding.">
 <meta property="og:title" content="Thank you from Athina + Lance">
-<meta property="og:description" content="A wedding thank you card. Surf through our photos.">
-<meta name="theme-color" content="#0b3440">
+<meta property="og:description" content="A Christmas thank you, and a trip back to our summer wedding.">
+<meta name="theme-color" content="#24452f">
 
 <script>
 /* ============================================================
@@ -15,6 +15,19 @@
    ============================================================ */
 const CONFIG = {
   names: "Athina + Lance",
+
+  // VIDEO: name it video.mp4 and put it next to this page.
+  video: {
+    file: "video.mp4",
+    title: "Merry Christmas",
+    // Captions appear under the video, so they never cover signing hands.
+    // Each line: [start second, end second, "text"],
+    captions: [
+    ]
+  },
+
+  // The flashback turns the calendar back from one month to the other
+  flashback: { from: "December 2026", to: "June 2026", seconds: 8 },
 
   // PHOTOS: name them 1.jpg, 2.jpg, 3.jpg ... and put them in the
   // "photos" folder. The page finds them by itself.
@@ -26,14 +39,14 @@ const CONFIG = {
   },
 
   // Big words that ride along with the photos. \n starts a new line.
-  // The first one opens the card.
-  words: ["Thank\nyou", "for being\nthere", "for all\nthe love"],
+  // The first one is where the flashback lands.
+  words: ["Six months\nago", "you were\nthere", "Thank\nyou"],
 
   // The note. Each item is one paragraph.
   // Add ?to=Maria to the page address and it starts "Dear Maria,"
   greeting: "Dear family and friends,",
   note: [
-    "Thank you for celebrating our wedding with us. Sharing it with the people we love is what made it ours.",
+    "Thank you for celebrating our wedding with us in Girona. A summer garden, old stone walls and all the people we love: you made it magic.",
     "We are so grateful for your kindness, your generosity and your good wishes. We will carry them with us for a long time."
   ],
   signoff: "With love,",
@@ -45,7 +58,7 @@ const CONFIG = {
 </script>
 
 <style>
-  :root { --deep: #0b3440; --foam: #fbf6ea; --sun: #ffc53d; --coral: #f4573a; }
+  :root { --deep: #21402c; --foam: #fdf6e6; --sun: #ffcb5c; --coral: #d9432f; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
   body {
@@ -65,25 +78,64 @@ const CONFIG = {
     display: flex; flex-direction: column; align-items: center; gap: .7rem;
     pointer-events: none;
   }
-  .caption { margin: 0; min-height: 1.55em; text-align: center; font-weight: 500; text-wrap: balance; }
+  .caption { padding: 0 .8em; border-radius: 999px; background: var(--deep); margin: 0; min-height: 1.55em; text-align: center; font-weight: 500; text-wrap: balance; }
+  .caption:empty { visibility: hidden; }
   .controls { display: flex; align-items: center; gap: .5rem; pointer-events: auto; }
   button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 999px; }
   button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
   .round {
     width: 48px; height: 48px; display: grid; place-items: center;
-    background: transparent; color: var(--foam); box-shadow: inset 0 0 0 2px rgba(251,246,234,.5);
+    background: var(--deep); color: var(--foam); box-shadow: inset 0 0 0 2px #a9bd7e;
   }
-  .round:hover { background: rgba(251,246,234,.16); }
+  .round:hover { background: #3b6547; }
   .round svg { width: 20px; height: 20px; fill: currentColor; }
   .primary { height: 48px; padding: 0 1.35rem; background: var(--sun); color: var(--deep); white-space: nowrap; }
-  .primary:hover { background: #ffd673; }
+  .primary:hover { background: #ffd985; }
   .playing .i-play, .round:not(.playing) .i-pause { display: none; }
 
   #loading { position: fixed; inset: 0; display: grid; place-items: center; background: var(--deep); font-weight: 500; transition: opacity .5s; }
   #loading.done { opacity: 0; pointer-events: none; }
 
+  /* Winter: the video */
+  #winter {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .8rem; padding: 1rem; transition: transform 1.1s cubic-bezier(.6,0,.8,.3), opacity 1s .1s, visibility 0s 1.1s;
+  }
+  #winter.gone { transform: translateX(70vw) rotate(9deg) scale(.5); opacity: 0; visibility: hidden; }
+  #winter h1 { font: 400 clamp(2.3rem, 7vw, 4.2rem)/1.05 Shrikhand, Georgia, serif; margin: 0 0 .1em; text-align: center; background: var(--coral); padding: .12em .5em .16em; transform: rotate(-2deg); }
+  .frame { position: relative; border: 8px solid var(--foam); background: #16281c; line-height: 0; }
+  .frame video { display: block; max-width: min(88vw, 960px); max-height: calc(100vh - 17rem); max-height: calc(100dvh - 17rem); min-height: 150px; }
+  .frame.missing { width: min(88vw, 640px, calc((100vh - 17rem) * 1.78)); aspect-ratio: 16/9; display: grid; place-items: center; line-height: 1.5; text-align: center; padding: 1rem; }
+  .frame.missing video, .frame.missing .start, .frame:not(.missing) .empty { display: none; }
+  .empty { margin: 0; font-weight: 500; }
+  .start {
+    position: absolute; inset: 0; margin: auto; width: 88px; height: 88px; display: grid; place-items: center;
+    background: var(--sun); color: var(--deep);
+  }
+  .start:hover { background: #ffd985; }
+  .start svg { width: 38px; height: 38px; fill: currentColor; margin-left: 6px; }
+  .started .start { display: none; }
+  #subtitles { margin: 0; min-height: 3.1em; max-width: 40rem; display: grid; place-items: center; text-align: center; font-size: 1.15rem; font-weight: 600; line-height: 1.35; }
+  #subtitles span { background: var(--deep); padding: .35em .8em; border-radius: 6px; }
+  #subtitles:empty { min-height: 0; }
+
+  /* The calendar during the flashback */
+  #month {
+    position: fixed; left: 50%; bottom: 5vh; transform: translateX(-50%) rotate(-3deg);
+    display: flex; align-items: center; gap: .35em; padding: .18em .55em; white-space: nowrap;
+    background: var(--coral); color: var(--foam); font: 400 clamp(2rem, 7.5vw, 4.4rem)/1.2 Shrikhand, Georgia, serif;
+    transition: opacity .5s; pointer-events: none;
+  }
+  #month svg { height: .55em; fill: currentColor; }
+  .bar { transition: opacity .6s, visibility 0s; }
+  body:not(.summer) .bar { opacity: 0; visibility: hidden; }
+  body:not(.flashing) #month { opacity: 0; }
+  body:not(.summer) #stage { cursor: default; }
+  @media (max-height: 460px) { #winter h1 { display: none; } .frame video { max-height: calc(100vh - 9rem); } .frame.missing { width: 42vw; } }
+  @media (prefers-reduced-motion: reduce) { #winter { transition: none; } }
+
   dialog { border: 0; padding: 0; color: var(--deep); background: transparent; max-width: none; max-height: none; margin: auto; }
-  dialog::backdrop { background: rgba(6,32,40,.78); }
+  dialog::backdrop { background: rgba(24,38,28,.78); }
   dialog[open] { animation: ride .6s cubic-bezier(.2,.8,.2,1); }
   @keyframes ride { from { transform: translateY(60px) rotate(-3deg); opacity: 0; } }
 
@@ -93,8 +145,8 @@ const CONFIG = {
   .paper p { margin: 0 0 1rem; font-size: 1.09rem; }
   .paper .sign { margin: 1.5rem 0 0; }
   .paper .names { font: 400 1.8rem/1.25 Shrikhand, Georgia, serif; margin: 0 0 1.5rem; }
-  .paper button { background: var(--deep); color: var(--foam); padding: .7rem 1.4rem; }
-  .stripes { display: block; width: 100%; height: 66px; }
+  .paper button { margin: 0 .4rem .5rem 0; background: var(--deep); color: var(--foam); padding: .7rem 1.4rem; }
+  .meadow { display: block; width: 100%; height: 96px; }
 
   #viewer img { display: block; max-width: 94vw; max-height: 84vh; max-height: 84dvh; border: 6px solid var(--foam); background: var(--foam); }
   #viewer .close { display: block; margin: .8rem auto 0; background: var(--sun); color: var(--deep); padding: .7rem 1.4rem; }
@@ -120,7 +172,20 @@ const CONFIG = {
   </div>
 </div>
 
-<div id="loading" role="status">Loading our photos</div>
+<main id="winter">
+  <h1 id="videoTitle"></h1>
+  <div class="frame" id="frame">
+    <video id="video" playsinline preload="metadata" controlslist="nofullscreen"></video>
+    <button class="start" id="startVideo" type="button" aria-label="Play our video"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 1l15 9-15 9z"/></svg></button>
+    <p class="empty">Your video goes here</p>
+  </div>
+  <p id="subtitles"></p>
+  <button class="primary" id="toSummer" type="button">Flash back to summer</button>
+</main>
+
+<div id="month" aria-hidden="true"><svg viewBox="0 0 40 20"><path d="M20 0v20L2 10zM38 0v20L20 10z"/></svg><span id="monthName"></span></div>
+
+<div id="loading" class="done" role="status">Loading our photos</div>
 
 <dialog id="note" aria-labelledby="noteTitle">
   <div class="paper">
@@ -129,12 +194,19 @@ const CONFIG = {
     <p class="sign" id="signoff"></p>
     <p class="names" id="names"></p>
     <button type="button" data-close>Back to the photos</button>
+    <button type="button" id="again" data-close>Watch the video again</button>
   </div>
-  <svg class="stripes" viewBox="0 0 400 66" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#ffc53d" d="M0 26C70 0 130 0 200 20S330 44 400 12V66H0z"/>
-    <path fill="#f58a2c" d="M0 38C70 12 130 12 200 32S330 56 400 24V66H0z"/>
-    <path fill="#f4573a" d="M0 50C70 24 130 24 200 44S330 68 400 36V66H0z"/>
-    <path fill="#17798a" d="M0 62C70 36 130 36 200 56S330 80 400 48V66H0z"/>
+  <svg class="meadow" viewBox="0 0 400 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <g id="fl"><circle cy="-5" r="4"/><circle cx="4.8" cy="-1.5" r="4"/><circle cx="3" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/><circle cx="-4.8" cy="-1.5" r="4"/><circle r="2.8" fill="#ffcb5c"/></g>
+      <g id="lv"><ellipse cy="-14" rx="2.6" ry="4"/><ellipse cy="-8" rx="3.6" ry="4"/><ellipse cy="-1" rx="4.2" ry="4.4"/></g>
+    </defs>
+    <path fill="#a9bd7e" d="M0 52C70 34 140 46 210 54S340 60 400 42V84H0z"/>
+    <path fill="#5f8a4b" d="M0 66C80 54 150 62 220 68S340 70 400 58V84H0z"/>
+    <path stroke="#4b7440" stroke-width="2" fill="none" d="M24 80V34M52 80V46M80 80V30M112 80V50M146 80V56M250 80V56M286 80V48M316 80V32M346 80V44M376 80V28"/>
+    <g fill="#d9432f"><use href="#fl" x="24" y="32"/><use href="#fl" x="250" y="54"/><use href="#fl" x="346" y="42"/></g>
+    <g fill="#f29a84"><use href="#fl" x="112" y="48"/><use href="#fl" x="376" y="26"/></g>
+    <g fill="#9a78bd"><use href="#fl" x="286" y="46"/><use href="#lv" x="52" y="46"/><use href="#lv" x="80" y="30"/><use href="#lv" x="146" y="56"/><use href="#lv" x="316" y="32"/></g>
   </svg>
 </dialog>
 
@@ -151,20 +223,21 @@ const CONFIG = {
   const mix = (a, b, t) => a + (b - a) * t;
   const mod = (a, n) => ((a % n) + n) % n;
 
-  const FOAM = "#fbf6ea", DEEP = "#0b3440", BACK = "#f4573a";
-  const STRIPES = ["#ffc53d", "#f58a2c", "#f4573a", "#17798a"];
-  const BORDER = 0.028, STRIPE = 0.045, GAP = 0.03;   // in photo heights
-  // The sky moves through one day as guests go around: sky, horizon, sun, sea
+  const FOAM = "#fdf6e6", DEEP = "#21402c", BACK = "#e98a6a";
+  const BORDER = 0.028, VINE = 0.016, GAP = 0.03;   // in photo heights
+  // One summer day in the garden, from sunrise to sunset, per trip around the ribbon.
+  // [moment 0-1, sky, horizon, sun, garden, far hills, near hills, stone walls]
+  const SUNRISE = 0.06;   // the moment shown behind the opening words
   const DAY = [
-    ["#f29a86", "#fbd3a4", "#fff0c2", "#0f5866"],
-    ["#f8cf8c", "#fdebc0", "#fffaf0", "#0f5c6a"],
-    ["#58b9bd", "#c9e6d3", "#fff3c4", "#0e5f6e"],
-    ["#f0b95a", "#fde2a2", "#fff6d2", "#0e5866"],
-    ["#e9694a", "#fbb95a", "#fff0b0", "#0d4c5a"],
-    ["#7d3f5e", "#e0705a", "#ffe3a6", "#0b3f4c"],
-    ["#133b52", "#2f6f80", "#fbf6ea", "#0a2f3b"],
-    ["#5a4a78", "#e08c86", "#ffe9c4", "#0c4452"]
-  ].map(row => row.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16))));
+    [0.00, "#6d5189", "#f2a08e", "#ffe6b8", "#213d30", "#8a6a94", "#4d6351", "#b48a92"],
+    [0.06, "#f0918a", "#ffd391", "#fff3c9", "#28482f", "#c98d97", "#6b8257", "#f0c196"],
+    [0.24, "#fac88c", "#fff0cc", "#fffaf0", "#2c5134", "#d3b2a4", "#86a062", "#f5d9ac"],
+    [0.42, "#fbdca6", "#fff6de", "#fffaf0", "#2d5636", "#a9bdb0", "#86a865", "#f6e0b8"],
+    [0.60, "#f8c26a", "#ffe9b0", "#fff8e0", "#2c5134", "#d6a98c", "#8a9d58", "#f5cf98"],
+    [0.77, "#ec6a4e", "#ffb75e", "#fff0b4", "#28452e", "#c0697a", "#6d7a4b", "#eb9f6e"],
+    [0.89, "#a2467a", "#fb8c62", "#ffdf9a", "#233c2e", "#8c4f80", "#4f6049", "#bd7274"],
+    [1.00, "#6d5189", "#f2a08e", "#ffe6b8", "#213d30", "#8a6a94", "#4d6351", "#b48a92"]
+  ].map(row => ({ at: row[0], c: row.slice(1).map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16))) }));
 
   /* ---------- Finding and preparing photos ---------- */
 
@@ -242,7 +315,7 @@ const CONFIG = {
   function placeholderPanel(n) {
     const w = [1.5, 0.75, 1.33, 0.8][n % 4], H = 720;
     const c = makeCanvas(H * w, H), g = c.getContext("2d");
-    const pal = [["#8fd0cc", "#17798a"], ["#ffc53d", "#f4573a"], ["#f7b7a3", "#0f5866"], ["#fbd3a4", "#f58a2c"]][n % 4];
+    const pal = [["#f9d58f", "#7f9c5a"], ["#f7b29b", "#c9543f"], ["#cdb8dc", "#5c7a50"], ["#fbe3b4", "#d98a4e"]][n % 4];
     g.fillStyle = pal[0]; g.fillRect(0, 0, c.width, H);
     g.fillStyle = FOAM; g.beginPath(); g.arc(c.width * 0.68, H * 0.3, H * 0.13, 0, 7); g.fill();
     g.fillStyle = pal[1]; g.beginPath(); g.moveTo(0, H);
@@ -254,7 +327,7 @@ const CONFIG = {
     return { levels: withLevels(c), w, caption: "", label: "Empty space for photo " + n };
   }
 
-  const WORD_COLORS = [["#0b3440", "#ffc53d"], ["#f4573a", "#fbf6ea"], ["#ffc53d", "#0b3440"], ["#17798a", "#fbf6ea"]];
+  const WORD_COLORS = [["#21402c", "#ffcb5c"], ["#d9432f", "#fdf6e6"], ["#ffd27a", "#21402c"], ["#75508f", "#fdf6e6"]];
   function wordPanel(text, i, small) {
     const lines = text.split("\n"), H = 900, pad = 90;
     const [bg, fg] = WORD_COLORS[i % WORD_COLORS.length];
@@ -336,12 +409,70 @@ const CONFIG = {
     restSince = performance.now();
   }
 
+  /* ---------- Flashback: from the Christmas video to the summer wedding ---------- */
+
+  let rise = 1, ready = null;
+  const flow = t => (1 - Math.cos(Math.PI * t)) / 2;
+  const months = (() => {
+    const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const read = s => { const [m, y] = s.split(" "); return Number(y) * 12 + names.indexOf(m); };
+    const list = [];
+    for (let m = read(CONFIG.flashback.from); m >= read(CONFIG.flashback.to); m--) list.push(names[m % 12] + " " + Math.floor(m / 12));
+    return list;
+  })();
+
+  function setPhase(name) {
+    phase = name;
+    document.body.classList.toggle("flashing", name === "flashback");
+    document.body.classList.toggle("summer", name === "garden");
+    $("winter").classList.toggle("gone", name !== "winter");
+  }
+  function showWinter() {
+    summer = 0; glide = null; coast = 0; speed = 0;
+    setPlaying(false); setPhase("winter");
+    $("video").currentTime = 0;
+    $("frame").classList.remove("started");
+    $("video").controls = false;
+  }
+  let leaving = false;
+  async function flashBack() {
+    if (phase !== "winter" || leaving) return;
+    leaving = true;
+    $("video").pause();
+    const wait = setTimeout(() => $("loading").classList.remove("done"), 150);
+    await ready;
+    clearTimeout(wait); $("loading").classList.add("done");
+    leaving = false;
+    shown = null;
+    if (calm.matches) { goTo(0); arrive(); return; }
+    // The ribbon runs backward once around, so the sun does too
+    pos = centerOf(0) + total * (1 + START - SUNRISE);
+    rise = 0;
+    setPhase("flashback");
+    goTo(0, CONFIG.flashback.seconds * 1000, flow);
+  }
+  function arrive() {
+    summer = 1; rise = 1;
+    setPhase("garden");
+    setPlaying(CONFIG.autoplay && !calm.matches);
+    $("next").focus({ preventScroll: true });
+  }
+  function rewind(t) {
+    rise = 1 - Math.pow(1 - clamp(t / 0.22, 0, 1), 3);
+    summer = flow(clamp((t - 0.3) / 0.5, 0, 1));
+    const name = months[Math.min(months.length - 1, Math.floor(t / 0.86 * months.length))];
+    if ($("monthName").textContent !== name) $("monthName").textContent = name;
+  }
+
   function move(now, dt) {
+    if (!calm.matches) snowClock += phase === "flashback" ? -dt * 7 : dt;
+    if (phase === "winter") return;
     const before = pos;
     if (glide) {
       glide.t = Math.min(1, glide.t + dt * 1000 / glide.ms);
       pos = mix(glide.from, glide.to, glide.ease(glide.t));
-      if (glide.t === 1) { glide = null; restSince = now; }
+      if (phase === "flashback") rewind(glide.t);
+      if (glide.t === 1) { glide = null; restSince = now; if (phase === "flashback") arrive(); }
     } else if (!drag && coast) {
       pos += coast * dt;
       coast *= Math.exp(-dt * 2.6);
@@ -366,53 +497,264 @@ const CONFIG = {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   }
 
+  // The moment of the day, 0 to 1. It follows the ribbon, so it also shows progress.
+  let phase = "winter", summer = 0;      // summer: 0 = deep winter, 1 = full summer
+  const WINTER = ["#1c2b4e", "#7788b3", "#fdf6e6", "#dde5ee", "#7f8fb5", "#b4c2d6", "#a98f98"]
+    .map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  const START = 0.27;                    // where the moon stands while the video plays
+  const moment = () => phase === "winter" ? START : mod((pos - centerOf(0)) / total + SUNRISE, 1);
   function dayColors(p) {
-    const f = mod(p, 1) * DAY.length, i = Math.floor(f), t = f - i;
-    const a = DAY[i], b = DAY[(i + 1) % DAY.length];
-    return a.map((c, j) => "rgb(" + c.map((v, n) => Math.round(mix(v, b[j][n], t))).join() + ")");
+    let i = 0;
+    while (i < DAY.length - 2 && DAY[i + 1].at <= p) i++;
+    const a = DAY[i], b = DAY[i + 1], t = (p - a.at) / (b.at - a.at);
+    return a.c.map((c, j) => "rgb(" + c.map((v, n) => Math.round(mix(WINTER[j][n], mix(v, b.c[j][n], t), summer))).join() + ")");
+  }
+  function circle(x, y, r, g = ctx) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const random = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+
+  function hills(base, height, bumps, shift, color) {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let i = 0; i <= 60; i++) {
+      const u = i / 60;
+      ctx.lineTo(u * W, base - height * (0.5 + 0.32 * Math.sin(u * bumps + shift) + 0.18 * Math.sin(u * bumps * 2.3 + shift * 2)));
+    }
+    ctx.lineTo(W, H); ctx.fill();
   }
 
-  function drawScene(time) {
-    const p = mod(pos / total, 1), [sky, low, sun, sea] = dayColors((pos - centerOf(0)) / total);
-    const horizon = H * 0.68;
-    const g = ctx.createLinearGradient(0, 0, 0, horizon);
-    g.addColorStop(0, sky); g.addColorStop(1, low);
-    ctx.fillStyle = g; ctx.fillRect(-W, -H, W * 3, H * 3);
+  // Upright shape with a round top: windows, doors, cloister arches
+  function arch(x, y, w, h) {
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x - w / 2, y - h + w / 2);
+    ctx.arc(x, y - h + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w / 2, y); ctx.fill();
+  }
+  function poly(...p) {
+    ctx.beginPath();
+    for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ctx.fill();
+  }
+  function cypress(x, y, h, color) {
+    const w = h * 0.13;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(x, y - h);
+    ctx.bezierCurveTo(x + w * 0.7, y - h * 0.7, x + w * 1.5, y - h * 0.1, x, y);
+    ctx.bezierCurveTo(x - w * 1.5, y - h * 0.1, x - w * 0.7, y - h * 0.7, x, y - h); ctx.fill();
+  }
 
-    // The sun crosses the sky once per trip: it is the progress bar
-    const r = Math.min(W, H) * 0.17, sx = mix(-r * 0.2, W + r * 0.2, p);
-    const sy = horizon - Math.sin(Math.PI * p) * (horizon - r * 0.8);
+  // An old Catalan monastery: bell tower, church and cloister. u = tower width.
+  // With snow = true it paints only the roofs again, in white
+  function monastery(x, y, u, h, stone, garden, glow, snow) {
+    if (snow) {
+      ctx.fillStyle = "#f6f9fc";
+      poly(x - u * 4.05, y - u * 1.03, x - u * 3.9, y - u * 1.3, x - u * 1.7, y - u * 1.3, x - u * 1.7, y - u * 1.03);
+      poly(x - u * 2.08, y - u * 1.62, x - u * 1.15, y - u * 2.48, x - u * 0.2, y - u * 1.64, x - u * 0.2, y - u * 1.8, x - u * 1.15, y - u * 2.64, x - u * 2.08, y - u * 1.78);
+      poly(x - u * 0.6, y - h - u * 0.06, x, y - h - u * 0.6, x + u * 0.6, y - h - u * 0.06, x + u * 0.3, y - h - u * 0.14, x, y - h - u * 0.04, x - u * 0.28, y - h - u * 0.16);
+      return;
+    }
+    const shadow = "rgba(74,34,66,.2)", roof = "#b9583c", dark = "rgba(66,34,54,.72)";
+    const windowColor = glow > 0.02 ? "rgba(255,212,120," + glow.toFixed(2) + ")" : null;
+    const opening = (...a) => { ctx.fillStyle = dark; arch(...a); if (windowColor) { ctx.fillStyle = windowColor; arch(...a); } };
+    cypress(x + u * 0.95, y, h * 0.62, garden); cypress(x - u * 4.3, y, h * 0.5, garden); cypress(x - u * 4.75, y, h * 0.38, garden);
+    // Cloister
+    ctx.fillStyle = stone; ctx.fillRect(x - u * 4, y - u * 0.95, u * 2.2, u * 1.1);
+    ctx.fillStyle = roof; poly(x - u * 4.1, y - u * 0.93, x - u * 3.9, y - u * 1.25, x - u * 1.7, y - u * 1.25, x - u * 1.7, y - u * 0.93);
+    for (let i = 0; i < 5; i++) opening(x - u * (3.75 - i * 0.42), y, u * 0.28, u * 0.66);
+    // Church
+    ctx.fillStyle = stone; poly(x - u * 1.95, y + 2, x - u * 1.95, y - u * 1.6, x - u * 1.15, y - u * 2.25, x - u * 0.3, y - u * 1.6, x - u * 0.3, y + 2);
+    ctx.fillStyle = roof; poly(x - u * 2.08, y - u * 1.52, x - u * 1.15, y - u * 2.4, x - u * 0.2, y - u * 1.55, x - u * 0.2, y - u * 1.75, x - u * 1.15, y - u * 2.58, x - u * 2.08, y - u * 1.72);
+    opening(x - u * 1.15, y, u * 0.46, u * 0.9);
+    ctx.fillStyle = dark; circle(x - u * 1.15, y - u * 1.5, u * 0.19);
+    if (windowColor) { ctx.fillStyle = windowColor; circle(x - u * 1.15, y - u * 1.5, u * 0.19); }
+    // Bell tower
+    const top = y - h, L = x - u / 2;
+    ctx.fillStyle = stone; ctx.fillRect(L, top, u, h + 2);
+    ctx.fillStyle = shadow; ctx.fillRect(x + u * 0.2, top, u * 0.3, h + 2);
+    for (let i = 0; i < 3; i++) {
+      const fy = top + u * (1.02 + i * 1.12);
+      if (fy > y - u * 0.5) break;
+      opening(x - u * 0.2, fy, u * 0.24, u * 0.62); opening(x + u * 0.16, fy, u * 0.24, u * 0.62);
+      ctx.fillStyle = shadow; ctx.fillRect(L - u * 0.04, fy + u * 0.14, u * 1.08, u * 0.06);
+    }
+    ctx.fillStyle = roof; poly(L - u * 0.1, top + 1, x, top - u * 0.55, L + u * 1.1, top + 1);
+    ctx.fillStyle = shadow; poly(x + u * 0.12, top + 1, x, top - u * 0.55, L + u * 1.1, top + 1);
+  }
+
+  const horizon = () => H * 0.72;
+  function drawScene(time, p, colors) {
+    const [sky, low, sun, garden, far, near, stone] = colors, base = horizon();
+    const g = ctx.createLinearGradient(0, 0, 0, base);
+    g.addColorStop(0, sky); g.addColorStop(1, low);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // The sun rises on the left and sets on the right, behind the hills
+    // While the video plays it is a small winter moon in the corner
+    const moon = phase === "winter" ? 1 : 1 - rise;
+    const r = Math.min(W, H) * mix(0.17, 0.1, moon), sx = mix(mix(W * 0.02, W * 0.98, p), W * 0.14, moon);
+    const arc = base + r * 1.9 - Math.pow(Math.sin(Math.PI * p), 0.42) * (base + r * 1.1), sy = mix(arc, H * 0.15, moon);
     ctx.fillStyle = sun;
     ctx.globalAlpha = 0.18; circle(sx, sy, r * 1.9);
     ctx.globalAlpha = 0.28; circle(sx, sy, r * 1.42);
     ctx.globalAlpha = 1; circle(sx, sy, r);
 
-    ctx.fillStyle = sea; ctx.fillRect(-W, horizon, W * 3, H * 2);
-    ctx.fillStyle = sun;
-    for (let i = 0; i < 9; i++) {
-      const y = horizon + 8 + i * i * 1.7 + i * 6;
-      const len = r * (1.7 - i * 0.12) * (0.75 + 0.25 * Math.sin(time * 1.3 + i * 1.9));
-      ctx.globalAlpha = 0.5 - i * 0.048;
-      ctx.beginPath(); ctx.roundRect(sx - len / 2 + Math.sin(time + i) * 8, y, len, 3 + i * 0.35, 3); ctx.fill();
+    hills(base, H * 0.13, 7, 3.6, far);
+    hills(base, H * 0.06, 9, 1, near);
+    const wide = W > H, u = wide ? Math.min(H * 0.15, W * 0.085) : W * 0.2;
+    const spot = [wide ? W - u * 0.72 : W * 0.76, base + H * 0.012, u, wide ? H * 0.52 : H * 0.53];
+    monastery(...spot, stone, "#294934", Math.max(dusk(p), 1 - summer));
+    if (summer < 1) { ctx.globalAlpha = 1 - summer; monastery(...spot, "", "", 0, true); ctx.globalAlpha = 1; }
+    ctx.fillStyle = garden; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, base + Math.sin(x / 90) * 4 + Math.sin(x / 23) * 1.5);
+    ctx.lineTo(W, H); ctx.fill();
+  }
+  function drawWinter(time) {
+    const cold = 1 - summer;
+    if (cold <= 0) return;
+    // Christmas trees at the sides, with warm lights
+    const trees = W > H ? [[0.055, 0.42], [0.15, 0.27], [0.78, 0.2], [0.86, 0.3]] : [[0.08, 0.2], [0.3, 0.12], [0.9, 0.17]];
+    trees.forEach(([u, size], n) => {
+      const x = u * W, y = H * (W > H ? 0.86 : 0.9) + n % 2 * H * 0.03, h = H * size * cold;
+      ctx.fillStyle = "#5b4038"; ctx.fillRect(x - h * 0.035, y - h * 0.1, h * 0.07, h * 0.1);
+      for (let i = 0; i < 4; i++) {
+        const top = y - h + h * 0.2 * i, w = h * (0.13 + i * 0.065), low = top + h * 0.32;
+        ctx.fillStyle = i % 2 ? "#28503a" : "#214432"; poly(x, top, x + w, low, x - w, low);
+        ctx.fillStyle = "#f6f9fc"; poly(x, top, x + w * 0.42, top + h * 0.135, x + w * 0.1, top + h * 0.1, x - w * 0.12, top + h * 0.15, x - w * 0.42, top + h * 0.135);
+      }
+      for (let i = 0; i < 13; i++) {
+        const v = 0.25 + 0.62 * i / 12, lx = x + (random(i + n * 20) - 0.5) * h * v * 0.55, ly = y - h + h * v;
+        ctx.fillStyle = ["#ffcb5c", "#ff8a5c", "#fff0c4"][i % 3];
+        const a = 0.75 + 0.25 * Math.sin(time * 1.2 + i * 2.1);
+        ctx.globalAlpha = a * 0.3; circle(lx, ly, h * 0.026); ctx.globalAlpha = a; circle(lx, ly, h * 0.011);
+      }
+      ctx.globalAlpha = 1; ctx.fillStyle = "#ffcb5c"; circle(x, y - h, h * 0.028);
+    });
+  }
+  let snowClock = 0;                     // runs backward during the flashback
+  function drawSnow() {
+    if (summer >= 1) return;
+    ctx.fillStyle = "#fff";
+    for (let i = 0; i < 130; i++) {
+      const v = mix(0.035, 0.09, random(i)), y = mod(random(i + 200) + snowClock * v, 1.05) - 0.02;
+      const x = mod(random(i + 400) + 0.02 * Math.sin(snowClock * 0.5 + i), 1);
+      ctx.globalAlpha = (1 - summer) * mix(0.5, 0.95, random(i + 9)); circle(x * W, y * H, mix(1.4, 4, random(i)));
     }
     ctx.globalAlpha = 1;
   }
-  function circle(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  const dusk = p => clamp(p > 0.5 ? (p - 0.76) / 0.12 : (0.06 - p) / 0.05, 0, 1);
+
+  /* ---------- Garden: flowers, leaves, butterflies ---------- */
+
+  // Each flower is painted once, in four depths of shade, then reused
+  const SPRITE = 128, SHADES = 4;
+  function sprite(paint) {
+    return Array.from({ length: SHADES }, (_, i) => {
+      const c = makeCanvas(SPRITE, SPRITE), g = c.getContext("2d");
+      g.translate(SPRITE / 2, SPRITE / 2); g.scale(SPRITE / 2, SPRITE / 2);
+      paint(g);
+      g.globalCompositeOperation = "source-atop";
+      g.fillStyle = "rgba(40,38,52," + (i * 0.14) + ")"; g.fillRect(-1, -1, 2, 2);
+      return c;
+    });
+  }
+  function petals(g, n, len, wid, color) {
+    g.fillStyle = color;
+    for (let i = 0; i < n; i++) {
+      g.save(); g.rotate(i * 2 * Math.PI / n); g.beginPath();
+      g.ellipse(0, -len * 0.55, wid, len * 0.45, 0, 0, 7); g.fill(); g.restore();
+    }
+  }
+  function leaf(g, angle, len, color) {
+    g.save(); g.rotate(angle); g.fillStyle = color; g.beginPath(); g.moveTo(0, 0);
+    g.quadraticCurveTo(len * 0.42, -len * 0.5, 0, -len); g.quadraticCurveTo(-len * 0.42, -len * 0.5, 0, 0); g.fill(); g.restore();
+  }
+  const sprites = {
+    daisy: sprite(g => { petals(g, 11, 0.95, 0.15, "#fffaf0"); g.fillStyle = "#f5b431"; circle(0, 0, 0.26, g); }),
+    poppy: sprite(g => { petals(g, 4, 0.98, 0.5, "#df4632"); petals(g, 4, 0.62, 0.3, "#c23325"); g.fillStyle = "#33202c"; circle(0, 0, 0.2, g); }),
+    rose: sprite(g => { petals(g, 5, 0.95, 0.4, "#f6a58c"); petals(g, 5, 0.62, 0.26, "#ee8370"); g.fillStyle = "#ffd27a"; circle(0, 0, 0.16, g); }),
+    violet: sprite(g => { petals(g, 5, 0.95, 0.33, "#9a78bd"); petals(g, 5, 0.5, 0.16, "#7b569e"); g.fillStyle = "#ffe08a"; circle(0, 0, 0.17, g); }),
+    leaves: sprite(g => { g.translate(0, 0.1); leaf(g, -1.15, 0.95, "#5f8a4b"); leaf(g, 1.15, 0.95, "#4b7440"); leaf(g, 2.75, 0.8, "#6f9a55"); }),
+    sprig: sprite(g => {
+      g.translate(0, -0.9); g.strokeStyle = "#5f8a4b"; g.lineWidth = 0.07;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 1.7); g.stroke();
+      for (let i = 0; i < 5; i++) { g.save(); g.translate(0, 0.25 + i * 0.3); leaf(g, 2, 0.55 - i * 0.05, "#5f8a4b"); leaf(g, -2, 0.55 - i * 0.05, "#7ba463"); g.restore(); }
+    }),
+    lavender: sprite(g => {
+      for (let i = 0; i < 6; i++) for (const side of [-1, 1]) {
+        g.fillStyle = (i + side) % 2 ? "#a586c9" : "#8463ab";
+        g.beginPath(); g.ellipse(side * 0.13, 0.75 - i * 0.29, 0.19 - i * 0.012, 0.17, side * 0.5, 0, 7); g.fill();
+      }
+    })
+  };
+  const VINE_BITS = ["leaves", "daisy", "leaves", "poppy", "sprig", "violet", "leaves", "rose", "sprig", "daisy", "leaves", "rose"];
+
+  function stamp(kind, x, y, size, turn, shade, squash) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(squash === undefined ? 1 : squash, 1); ctx.rotate(turn);
+    ctx.drawImage(sprites[kind][clamp(Math.round(shade), 0, SHADES - 1)], -size, -size, size * 2, size * 2);
+    ctx.restore();
+  }
+
+  // Wildflowers grow tall at the sides and stay low in the middle, clear of the photos
+  function drawMeadow(time) {
+    if (summer <= 0) return;
+    const count = Math.round(clamp(W / 13, 34, 110)), wide = W > H, sway = calm.matches ? 0 : 1;
+    const kinds = ["lavender", "poppy", "daisy", "lavender", "rose", "violet"];
+    for (let i = 0; i < count; i++) {
+      const u = (i * 0.618034) % 1, side = Math.pow(Math.abs(u * 2 - 1), 3), x = u * W;
+      const root = H * mix(0.9, 1.03, i / count);   // back row first
+      const tall = wide ? mix(0.085, 0.27, side) : mix(0.13, 0.19, side);
+      const grow = clamp(summer * 1.6 - random(i + 77) * 0.6, 0, 1);
+      if (!grow) continue;
+      const h = grow * H * tall * mix(0.45, 1.25, random(i)) + (root - H * 0.9) * 0.7;
+      const tip = x + sway * (Math.sin(time * 1.1 + x * 0.012) * h * 0.06 + lean * h * 0.25), y = root - h;
+      ctx.strokeStyle = i % 3 ? "#58814a" : "#6f9a55"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, root); ctx.quadraticCurveTo(x, root - h * 0.6, tip, y); ctx.stroke();
+      const kind = kinds[i % kinds.length], size = grow * clamp(H * 0.017, 9, 17) * mix(0.75, 1.3, random(i + 9));
+      if (h > size * 4) stamp("leaves", mix(x, tip, 0.25), root - h * 0.45, size * 0.9, 0, 0);
+      stamp(kind, tip, y, kind === "lavender" ? size * 1.7 : size, kind === "lavender" ? (tip - x) / h : i, 0);
+    }
+  }
+
+  function drawVisitors(time, p) {
+    const t = calm.matches ? 0 : time, night = dusk(p) * summer;
+    // Fireflies come out around sunset
+    if (night > 0.02) for (let i = 0; i < 26; i++) {
+      const x = W * mod(random(i) + 0.03 * Math.sin(t * 0.3 + i), 1), y = H * (0.76 + 0.2 * random(i + 40)) + Math.sin(t * 0.7 + i * 2) * 14;
+      const a = night * (0.55 + 0.45 * Math.sin(t * 2 + i * 1.7));
+      ctx.fillStyle = "#ffe38a"; ctx.globalAlpha = a * 0.25; circle(x, y, 7); ctx.globalAlpha = a; circle(x, y, 2.2);
+    }
+    // Butterflies by day
+    const colors = ["#ffb347", "#fffaf0", "#b48ad0", "#f6806a"], n = W > H ? 6 : 4;
+    ctx.globalAlpha = (1 - night) * summer;
+    if (night < 0.98 && summer > 0) for (let i = 0; i < n; i++) {
+      const v = 0.018 + 0.008 * random(i + 5);
+      const x = W * (mod(random(i + 60) + t * v, 1.2) - 0.1);
+      const y = H * (i % 2 ? 0.8 : 0.13) + Math.sin(t * 0.9 + i * 2) * H * 0.045 + Math.sin(t * 2.3 + i) * 7;
+      const size = clamp(H * 0.015, 9, 15), flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 7 + i * 1.3 + 0.9));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(0.35 + 0.2 * Math.sin(t + i));
+      ctx.fillStyle = colors[i % colors.length];
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.ellipse(s * size * 0.55 * flap, -size * 0.35, size * 0.6 * flap, size * 0.72, s * 0.5, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(s * size * 0.42 * flap, size * 0.45, size * 0.42 * flap, size * 0.48, -s * 0.4, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = "#3a2a30"; ctx.beginPath(); ctx.ellipse(0, 0, size * 0.1, size * 0.75, 0, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
 
   const REACH = 6, TABLE = 480, tx = new Float32Array(TABLE + 1), tz = new Float32Array(TABLE + 1);
   const CAMERA = 2.3;
 
   function draw(time) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawScene(time);
+    const p0 = moment(), colors = dayColors(p0);
+    drawScene(time, p0, colors);
+    drawWinter(calm.matches ? 0 : time);
+    if (phase === "winter") { drawSnow(); return; }
 
     // Zoom so that the photo in the middle always fits the screen
     const k = indexAt(pos), here = at(k);
-    const fit = Math.min(H * (H < 460 ? 0.6 : 0.56), W * 0.86 / here.w);
+    const fit = Math.min(H * (H < 460 ? 0.58 : 0.53), W * 0.86 / here.w);
     zoom = zoom ? mix(zoom, fit, 0.07) : fit;
     if (calm.matches) zoom = fit;
     const S = zoom * (1 - energy * 0.1);
-    const cx = W / 2, cy = H * (H < 460 ? 0.4 : 0.44);
+    const cx = W / 2, cy = H * (H < 460 ? 0.41 : 0.45) + H * 1.1 * (1 - rise);
 
     // Shape of the wave: flat at rest in the middle, curling away on both sides
     const flat = here.w / 2 * (0.92 - 0.75 * energy);
@@ -429,7 +771,7 @@ const CONFIG = {
       const d = s - pos, m = Math.min(Math.abs(d) / ds, TABLE - 0.001), i = m | 0, f = m - i;
       const sign = d < 0 ? -1 : 1, u = Math.max(0, Math.abs(d) - flat);
       const z = mix(tz[i], tz[i + 1], f);
-      const y = -sign * swoop * (1 - Math.cos(wave * u)) / 2 + bob * Math.sin(d * 2.1 + time * 1.7);
+      const y = sign * swoop * (1 - Math.cos(wave * u)) / 2 + bob * Math.sin(d * 2.1 + time * 1.7);
       const q = S * CAMERA / (CAMERA + z);
       // Slices meet exactly on whole pixels, so no seams show between them
       const raw = cx + sign * mix(tx[i], tx[i + 1], f) * q, x = Math.round(raw * dpr) / dpr;
@@ -449,6 +791,13 @@ const CONFIG = {
         a = b;
       }
     }
+    // Flowers and leaves on the vine, fixed to the ribbon
+    for (let n = Math.ceil((pos - REACH) / 0.085); n * 0.085 < pos + REACH; n++) {
+      const s = n * 0.085, a = place(s);
+      if (a.x < -60 || a.x > W + 60) continue;
+      const squash = (place(s + 0.02).raw - a.raw) / (0.02 * a.q);
+      if (squash > 0.12) slices.push({ flower: n, a, squash: Math.min(1, squash), z: a.z - 0.07 });
+    }
     slices.sort((m, n) => n.z - m.z);
 
     function band(a, b, t0, t1, color) {
@@ -460,10 +809,17 @@ const CONFIG = {
     }
 
     for (const s of slices) {
+      if (s.flower !== undefined) {
+        const n = s.flower, q = s.a.q, kind = VINE_BITS[mod(n, VINE_BITS.length)], green = kind === "leaves" || kind === "sprig";
+        const size = q * (green ? 0.052 : 0.036) * mix(0.85, 1.3, random(n)), shade = s.z * 1.5;
+        stamp(kind, s.a.x, s.a.y + q * (0.5 + BORDER + 0.012 + 0.02 * random(n + 7)), size, kind === "sprig" ? mix(-0.5, 0.5, random(n + 2)) : random(n + 1) - 0.5, shade, s.squash);
+        if (n % 5 === 0) stamp(green ? "leaves" : kind, s.a.x, s.a.y - q * (0.5 + BORDER), size * 0.72, random(n), shade, s.squash);
+        continue;
+      }
       const { a, b, p } = s, w = b.x - a.x, front = w > 0;
       if (!w) continue;
-      const bottom = 0.5 + BORDER, end = bottom + STRIPE * STRIPES.length;
-      STRIPES.forEach((c, i) => band(a, b, bottom + STRIPE * i - 0.004, bottom + STRIPE * (i + 1), c));
+      const bottom = 0.5 + BORDER, end = bottom + VINE;
+      band(a, b, bottom - 0.004, end, "#4b7440");
       if (!p || !front) band(a, b, -0.5 - BORDER, bottom, front ? FOAM : BACK);
       else {
         band(a, b, -0.5 - BORDER, -0.495, FOAM);
@@ -480,8 +836,12 @@ const CONFIG = {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       const shade = clamp(s.z * 0.19, 0, 0.5);
-      if (shade > 0.01) band(a, b, -0.5 - BORDER, end, "rgba(8,40,52," + shade.toFixed(3) + ")");
+      if (shade > 0.01) band(a, b, -0.5 - BORDER, end, "rgba(40,38,52," + shade.toFixed(3) + ")");
     }
+
+    drawMeadow(time);
+    drawVisitors(time, p0);
+    drawSnow();
 
     if (!glide && !drag && !coast || calm.matches) show(k);
   }
@@ -505,7 +865,7 @@ const CONFIG = {
   /* ---------- Touch, mouse, keyboard ---------- */
 
   canvas.addEventListener("pointerdown", e => {
-    if (!e.isPrimary) return;
+    if (!e.isPrimary || phase !== "garden") return;
     canvas.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, x0: e.clientX, moved: false, v: 0, t: e.timeStamp };
   });
@@ -539,6 +899,7 @@ const CONFIG = {
 
   canvas.addEventListener("wheel", e => {
     e.preventDefault();
+    if (phase !== "garden") return;
     const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     const px = e.deltaMode === 1 ? d * 30 : d;
     if (calm.matches) { pos += px / 500; return; }
@@ -547,7 +908,7 @@ const CONFIG = {
   }, { passive: false });
 
   addEventListener("keydown", e => {
-    if (document.querySelector("dialog[open]")) return;
+    if (phase !== "garden" || document.querySelector("dialog[open]")) return;
     if (e.key === "ArrowRight") step(1);
     if (e.key === "ArrowLeft") step(-1);
   });
@@ -561,6 +922,36 @@ const CONFIG = {
     d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
     d.addEventListener("close", () => { restSince = performance.now(); });
   });
+
+  function setUpVideo() {
+    const video = $("video"), frame = $("frame"), track = video.addTextTrack("captions", "English", "en");
+    $("videoTitle").textContent = CONFIG.video.title;
+    video.addEventListener("error", () => frame.classList.add("missing"));
+    if (CONFIG.video.file) video.src = CONFIG.video.file + "#t=0.1";   // shows the first picture
+    else frame.classList.add("missing");
+
+    track.mode = "hidden";   // we draw the captions ourselves, under the video
+    CONFIG.video.captions.forEach(([from, to, text]) => track.addCue(new VTTCue(from, to, text)));
+    track.addEventListener("cuechange", () => {
+      $("subtitles").replaceChildren(...Array.from(track.activeCues || [], cue => {
+        const line = document.createElement("span"); line.textContent = cue.text; return line;
+      }));
+    });
+    // iPhone full screen hides the page, so captions move onto the video there
+    video.addEventListener("webkitbeginfullscreen", () => { track.mode = "showing"; });
+    video.addEventListener("webkitendfullscreen", () => { track.mode = "hidden"; });
+
+    $("startVideo").onclick = () => {
+      frame.classList.add("started"); video.controls = true; video.currentTime = 0;
+      video.play().catch(() => { frame.classList.remove("started"); video.controls = false; });
+    };
+    video.addEventListener("ended", () => {
+      if (video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
+      setTimeout(flashBack, 700);
+    });
+    $("toSummer").onclick = flashBack;
+    $("again").onclick = showWinter;
+  }
 
   /* ---------- Start ---------- */
 
@@ -577,19 +968,13 @@ const CONFIG = {
   async function start() {
     fillNote();
     resize();
-    const fonts = Promise.all([
-      document.fonts.load("400 40px Shrikhand"),
-      document.fonts.load('600 40px "Instrument Sans Variable"')
-    ]).catch(() => {});
-    const photos = await findPhotos();
-    await fonts;
-    buildRibbon(photos);
-    setPlaying(CONFIG.autoplay && !calm.matches);
-    // Open with a fast ride through the photos that lands on "Thank you"
-    const run = Math.min(panels.length, 9);
-    pos = centerOf(calm.matches ? 0 : -run);
-    goTo(0, 4600, easeOut);
-    $("loading").classList.add("done");
+    setUpVideo();
+    // Photos load while guests watch the video
+    ready = Promise.all([
+      findPhotos(),
+      document.fonts.load("400 40px Shrikhand").catch(() => {}),
+      document.fonts.load('600 40px "Instrument Sans Variable"').catch(() => {})
+    ]).then(([photos]) => buildRibbon(photos));
     last = performance.now();
     requestAnimationFrame(frame);
   }
